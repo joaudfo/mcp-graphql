@@ -18,9 +18,11 @@ Run `mcp-graphql` with the correct endpoint, it will automatically try to intros
 |----------|-------------|---------|
 | `ENDPOINT` | GraphQL endpoint URL | `http://localhost:4000/graphql` |
 | `HEADERS` | JSON string containing headers for requests | `{}` |
+| `GRAPHQL_TOKEN` | Fallback token used for the `Authorization` header when no HTTP bearer token is provided | - |
 | `ALLOW_MUTATIONS` | Enable mutation operations (disabled by default) | `false` |
 | `NAME` | Name of the MCP server | `mcp-graphql` |
 | `SCHEMA` | Path to a local GraphQL schema file or URL (optional) | - |
+| `HTTP_PORT` | Port to expose the MCP server over Streamable HTTP. When unset, the server uses stdio transport. If set without a value, port 8080 is used. | - |
 
 ### Examples
 
@@ -39,7 +41,31 @@ ENDPOINT=http://localhost:3000/graphql SCHEMA=./schema.graphql npx mcp-graphql
 
 # Using a schema file hosted at a URL
 ENDPOINT=http://localhost:3000/graphql SCHEMA=https://example.com/schema.graphql npx mcp-graphql
+
+# Expose the MCP server over HTTP (defaults to port 8080 when no value is provided)
+ENDPOINT=http://localhost:3000/graphql HTTP_PORT=8080 GRAPHQL_TOKEN=token123 npx mcp-graphql
 ```
+
+### Running with Docker
+
+The repository ships with a multi-stage Dockerfile so you can package and run the server without installing Bun locally.
+
+```bash
+# Build the image
+docker build -t mcp-graphql .
+
+# Run the container exposing the Streamable HTTP transport on port 8080
+docker run \
+  --rm \
+  -p 8080:8080 \
+  -e ENDPOINT=https://api.example.com/graphql \
+  -e HTTP_PORT=8080 \
+  mcp-graphql
+```
+
+You can pass any of the environment variables described above with `-e`. Leave `HTTP_PORT` unset to use stdio mode instead of HTTP.
+
+When you call the MCP server over HTTP, include an `Authorization: Bearer <token>` header to authenticate against your GraphQL endpoint. If no bearer token is provided in the request headers, the server falls back to the value set in `GRAPHQL_TOKEN` (or any `Authorization` header present in the `HEADERS` JSON).
 
 ## Resources
 

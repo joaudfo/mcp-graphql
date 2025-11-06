@@ -25,6 +25,9 @@ COPY --from=install /temp/prod/node_modules node_modules
 COPY --from=prerelease /usr/src/app/src/ ./src/
 COPY --from=prerelease /usr/src/app/package.json .
 
+# document the default HTTP port used when running in HTTP mode
+EXPOSE 8080
+
 # run the app
 USER bun
 ENTRYPOINT [ "bun", "run", "src/index.ts" ]
